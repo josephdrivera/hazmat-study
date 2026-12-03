@@ -719,3 +719,41 @@ test("restores the same question order and supports missed retry plus filters", 
   );
   assert.equal(flagged.length, 2);
 });
+
+test("generated tests keep source order and shuffled choices keep the right answer", () => {
+  const all = pools([HANDOUTS, BOOK]);
+  const generated = TestEngine.generateTest(all, 50, TestEngine.lcg(11));
+  assert.equal(generated.ok, true);
+  const order = [];
+  all.forEach((pool) => pool.questions.forEach((q) => { if (order.indexOf(q.id) === -1) order.push(q.id); }));
+  const ranks = generated.questions.map((q) => order.indexOf(q.id));
+  assert.deepEqual(ranks, ranks.slice().sort((a, b) => a - b));
+
+  const shuffled = TestEngine.shuffleChoices(generated.questions, TestEngine.lcg(3));
+  assert.ok(shuffled.some((q) => q.choiceOrder));
+  shuffled.forEach((q, i) => {
+    const original = generated.questions[i];
+    assert.equal(q.id, original.id);
+    assert.deepEqual(Array.from(q.choices, (c) => c.id), ["A", "B", "C", "D"]);
+    assert.equal(TestEngine.choiceText(q, q.correctChoiceId), TestEngine.choiceText(original, original.correctChoiceId));
+    assert.equal(TestEngine.gradeQuestion(q, q.correctChoiceId).correct, true);
+    assert.equal(original.choiceOrder, undefined);
+  });
+
+  const saved = TestEngine.serializeSession({ questions: shuffled, sourceIds: [HANDOUTS, BOOK], requestedCount: 50 });
+  const restored = TestEngine.restoreSession(JSON.parse(JSON.stringify(saved)), HazmatCatalog.byId);
+  restored.questions.forEach((q, i) => {
+    assert.deepEqual(Array.from(q.choices, (c) => c.text), Array.from(shuffled[i].choices, (c) => c.text));
+    assert.equal(q.correctChoiceId, shuffled[i].correctChoiceId);
+  });
+});
+
+test("choices that refer to other choices are never shuffled", () => {
+  const refs = Object.values(HazmatCatalog.byId).filter((q) =>
+    TestEngine.isEligible(q) && q.choices.some((c) => /of the above|^\s*[A-D](, [A-D])*,? and [A-D]\.?$/i.test(c.text)));
+  assert.ok(refs.length > 0);
+  refs.forEach((q) => assert.equal(TestEngine.canShuffleChoices(q), false, q.id));
+  const classChoice = Object.values(HazmatCatalog.byId).find((q) =>
+    TestEngine.isEligible(q) && q.choices.some((c) => /^Class [A-D] and [A-D]$/i.test(c.text.trim())));
+  if (classChoice) assert.equal(TestEngine.canShuffleChoices(classChoice), true);
+});

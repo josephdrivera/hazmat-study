@@ -120,6 +120,74 @@
     return picked;
   }
 
+  function inSourceOrder(questions, pools) {
+    var rank = {};
+    var next = 0;
+    (pools || []).forEach(function (pool) {
+      (pool.questions || []).forEach(function (question) {
+        if (rank[question.id] == null) rank[question.id] = next++;
+      });
+    });
+    return (questions || []).slice().sort(function (a, b) {
+      return rank[a.id] - rank[b.id];
+    });
+  }
+
+  /* ── Answer-choice shuffle ────────────────────────────────────────── */
+
+  // Choices that point at other choices ("All of the above", "A and B")
+  // only make sense in the book's order, so those questions keep it.
+  var CHOICE_REFERENCE = /\b(all|none|both|neither) of the (above|following)\b|^\s*(both |either |neither )?[A-D](\s*,\s*[A-D])*,?\s+(and|or|nor|&)\s+[A-D]\s*\.?\s*$/i;
+
+  function canShuffleChoices(question) {
+    if (!isEligible(question)) return false;
+    for (var i = 0; i < question.choices.length; i++) {
+      if (CHOICE_REFERENCE.test(question.choices[i].text)) return false;
+    }
+    return true;
+  }
+
+  function validChoiceOrder(order) {
+    if (!Array.isArray(order) || order.length !== CHOICE_IDS.length) return false;
+    for (var i = 0; i < CHOICE_IDS.length; i++) {
+      if (order.indexOf(CHOICE_IDS[i]) === -1) return false;
+    }
+    return true;
+  }
+
+  /**
+   * A copy of `question` whose choices appear in `order` (book letters, in
+   * display order), relabeled A-D, with the correct answer moved to match.
+   * The id stays the same, so answers, flags, and saves still line up.
+   */
+  function withChoiceOrder(question, order) {
+    if (!validChoiceOrder(order) || !hasCompleteChoices(question)) return question;
+    var copy = {};
+    Object.keys(question).forEach(function (key) { copy[key] = question[key]; });
+    copy.choices = order.map(function (bookId, index) {
+      var source = question.choices[CHOICE_IDS.indexOf(bookId)];
+      var choice = {};
+      Object.keys(source).forEach(function (key) { choice[key] = source[key]; });
+      choice.id = CHOICE_IDS[index];
+      choice.bookId = bookId;
+      return choice;
+    });
+    copy.correctChoiceId = CHOICE_IDS[order.indexOf(question.correctChoiceId)];
+    if (copy.correctAnswer != null) copy.correctAnswer = copy.correctChoiceId;
+    copy.choiceOrder = order.slice();
+    return copy;
+  }
+
+  function shuffleChoices(questions, rng) {
+    var random = rng || Math.random;
+    return (questions || []).map(function (question) {
+      if (!canShuffleChoices(question)) return question;
+      var order = shuffle(CHOICE_IDS, random);
+      if (order.join("") === CHOICE_IDS.join("")) return question;
+      return withChoiceOrder(question, order);
+    });
+  }
+
   /**
    * Select `count` unique eligible questions.
    * One pool: random sample.
@@ -188,8 +256,11 @@
         selected = selected.concat(takeUnique(shuffle(remainder, random), shortfall, takenIds));
       }
 
-      selected = shuffle(selected, random);
     }
+
+    // Random draw, but the test runs in source order (source, then exam, then
+    // question number), the way the book and handouts present them.
+    selected = inSourceOrder(selected, cleanPools);
 
     if (selected.length !== requested || uniqueQuestions(selected).length !== requested) {
       return {
@@ -274,6 +345,10 @@
   function serializeSession(session) {
     return {
       questionIds: (session.questions || []).map(function (question) { return question.id; }),
+      choiceOrders: (session.questions || []).reduce(function (orders, question) {
+        if (question.choiceOrder) orders[question.id] = question.choiceOrder.slice();
+        return orders;
+      }, {}),
       answers: session.answers || {},
       markedForReview: session.markedForReview || {},
       guessed: session.guessed || {},
@@ -293,9 +368,11 @@
   function restoreSession(data, byId) {
     if (!data || !data.questionIds) return null;
     var questions = [];
+    var orders = data.choiceOrders || {};
     data.questionIds.forEach(function (id) {
       var question = byId[id];
-      if (question) questions.push(question);
+      if (!question) return;
+      questions.push(orders[id] ? withChoiceOrder(question, orders[id]) : question);
     });
     return {
       questions: questions,
@@ -329,6 +406,10 @@
     CHOICE_IDS: CHOICE_IDS,
     lcg: lcg,
     shuffle: shuffle,
+    inSourceOrder: inSourceOrder,
+    canShuffleChoices: canShuffleChoices,
+    withChoiceOrder: withChoiceOrder,
+    shuffleChoices: shuffleChoices,
     choiceText: choiceText,
     hasCompleteChoices: hasCompleteChoices,
     isEligible: isEligible,

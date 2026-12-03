@@ -21,6 +21,16 @@
 
   var versions = [
     {
+      version: "2.4.0",
+      date: "2026-12-03",
+      title: "Shuffled answer choices in practice tests",
+      items: [
+        "Build a practice test has a Shuffle option for the A, B, C, D answer choices, on by default. Each question's choices come in a new order, so you learn the answer rather than its letter. Your pick, the source answer, Full Review, and missed-question review all use the letters you saw.",
+        "Questions with choices such as \"All of the above\" or \"A and B\" keep the book's order, since those only make sense as printed.",
+        "Practice test questions now run in source order (by exam, then question number) instead of a random order. Which questions you get is still a random draw."
+      ]
+    },
+    {
       version: "2.3.0",
       date: "2026-11-17",
       title: "Read aloud and A, B, C, D keys",

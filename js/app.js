@@ -53,6 +53,7 @@
     pickSource: "instructor-handouts", // current source radio in the generator panel
     pickBookFilter: "all",     // current book-exam checks in the generator panel
     pickLevelFilter: "both",   // current selection in the generator panel
+    pickShuffleChoices: true,  // shuffle A-D answer choices in generated tests
     pickByProgram: {},         // saved builder choices for programs not on screen
     studySource: "",           // book source id for an exam-prep study session
     examRequestedCount: 0,
@@ -906,7 +907,8 @@
       showLimit(result.available);
       return;
     }
-    beginTest(result.questions, {
+    var questions = state.pickShuffleChoices ? TestEngine.shuffleChoices(result.questions) : result.questions;
+    beginTest(questions, {
       mode: selectedTestMode(),
       sourceIds: ids,
       bookFilter: options.bookFilter,
@@ -1165,6 +1167,7 @@
       parts.push(HazmatCatalog.levelFilterLabel(state.examLevelFilter));
     }
     parts.push(state.examQuestions.length + " questions");
+    if (state.examQuestions.some(function (q) { return q.choiceOrder; })) parts.push("Answers shuffled");
     parts.push(state.examMode === "practice" ? "Practice mode" : "Exam mode");
     return parts.join(" · ");
   }
@@ -1843,6 +1846,7 @@
         pickSource: state.pickSource,
         examBookFilter: state.pickBookFilter,
         examLevelFilter: state.pickLevelFilter,
+        pickShuffleChoices: state.pickShuffleChoices,
         pickByProgram: pickSnapshot(),
         examCompletedAt: state.examCompletedAt,
         practiceSession: TestEngine.serializeSession({
@@ -1893,6 +1897,7 @@
       var saved = state.pickByProgram[activeProgramId()] || {};
       state.pickBookFilter = savedBookFilter(saved.bookFilter);
       state.pickLevelFilter = HazmatCatalog.normalizeLevelFilter(data.examLevelFilter);
+      state.pickShuffleChoices = data.pickShuffleChoices !== false;
       state.pickSource = saved.source || defaultSourceValue();
       state.examCompletedAt = data.examCompletedAt || null;
 
@@ -2712,6 +2717,11 @@
       saveState();
     });
     $("test-book-filter").addEventListener("change", onBookFilterChange);
+    $("test-shuffle-choices").checked = state.pickShuffleChoices;
+    $("test-shuffle-choices").addEventListener("change", function () {
+      state.pickShuffleChoices = this.checked;
+      saveState();
+    });
     document.querySelectorAll('input[name="test-level"]').forEach(function (input) {
       input.addEventListener("change", function () {
         state.pickLevelFilter = HazmatCatalog.normalizeLevelFilter(this.value);
