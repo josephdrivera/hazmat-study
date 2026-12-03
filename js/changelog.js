@@ -21,13 +21,12 @@
 
   var versions = [
     {
-      version: "2.4.0",
+      version: "2.4.1",
       date: "2026-12-03",
-      title: "Shuffled answer choices in practice tests",
+      title: "Shuffle questions, not answers",
       items: [
-        "Build a practice test has a Shuffle option for the A, B, C, D answer choices, on by default. Each question's choices come in a new order, so you learn the answer rather than its letter. Your pick, the source answer, Full Review, and missed-question review all use the letters you saw.",
-        "Questions with choices such as \"All of the above\" or \"A and B\" keep the book's order, since those only make sense as printed.",
-        "Practice test questions now run in source order (by exam, then question number) instead of a random order. Which questions you get is still a random draw."
+        "Build a practice test has a Shuffle the questions option, on by default. Turn it off to take the questions in source order, by exam and then question number. Which questions you get is a random draw either way.",
+        "Answer choices are back in the book's A, B, C, D order. Version 2.4.0 shuffled them by mistake. If you started a test under 2.4.0, the answers you gave in it were cleared, since their letters no longer match."
       ]
     },
     {
