@@ -21,6 +21,16 @@
 
   var versions = [
     {
+      version: "2.6.0",
+      date: "2026-12-04",
+      title: "The Fire Fighter I Final Exam class handout",
+      items: [
+        "Fire Fighter I now includes the Final Exam handed out in the Hartford County Regional Fire School class: all 120 questions, transcribed from scans of a graded copy of the handout.",
+        "It sits next to Examinations I-1, I-2, and I-3. Study it on its own from the Fire Fighter I home, or check it in Build a practice test to mix it with the book exams, in Practice or Exam mode.",
+        "Answer letters come from the grader's blue marks: a highlighted letter is the answer, and a check mark beside a question means the circled letter is the answer. Each question's review note says which mark was used."
+      ]
+    },
+    {
       version: "2.5.0",
       date: "2026-12-04",
       title: "120-question practice tests",
