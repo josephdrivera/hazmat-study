@@ -45,6 +45,7 @@ const FF1 = "fire-fighter-1-exam-prep";
 const HAZMAT_BOOK = "hazardous-materials-exam-prep";
 const HANDOUTS = "instructor-handouts";
 const FINAL = "ff1-academy-final";
+const FF1_HANDOUTS = "ff1-instructor-handouts";
 const EXAMS = [
   { id: "ff1-exam-i1", prefix: "ff1-i1", questionPages: [5, 24], keyPages: [87, 111], flagged: 2 },
   { id: "ff1-exam-i2", prefix: "ff1-i2", questionPages: [27, 45], keyPages: [115, 140], flagged: 45 },
@@ -100,11 +101,11 @@ test("Fire Fighter I registers as its own book source under its own program", ()
   assert.equal(source.kind, "book");
   assert.equal(source.programId, "firefighter-1");
   assert.equal(source.standard, "NFPA 1001");
-  assert.equal(source.questions.length, 570);
-  assert.equal(new Set(source.questions.map((q) => q.id)).size, 570);
-  assert.deepEqual(plain(source.exams.map((e) => e.id)), EXAMS.map((e) => e.id).concat([FINAL]));
+  assert.equal(source.questions.length, 450);
+  assert.equal(new Set(source.questions.map((q) => q.id)).size, 450);
+  assert.deepEqual(plain(source.exams.map((e) => e.id)), EXAMS.map((e) => e.id));
 
-  assert.deepEqual(plain(HazmatCatalog.sourcesForProgram("firefighter-1").map((s) => s.id)), [FF1]);
+  assert.deepEqual(plain(HazmatCatalog.sourcesForProgram("firefighter-1").map((s) => s.id)), [FF1_HANDOUTS, FF1]);
   assert.deepEqual(plain(HazmatCatalog.sourcesForProgram("hazmat").map((s) => s.id)), [HANDOUTS, HAZMAT_BOOK]);
   assert.equal(HazmatCatalog.bookSourceForProgram("firefighter-1").id, FF1);
   assert.equal(HazmatCatalog.programForSource(FF1), "firefighter-1");
@@ -114,7 +115,7 @@ test("Fire Fighter I registers as its own book source under its own program", ()
   const program = StudyPrograms.get("firefighter-1");
   assert.equal(program.tests, true);
   assert.equal(program.sources, true);
-  assert.equal(program.handouts, false);
+  assert.equal(program.handouts, true, "the class handouts get their own card");
   assert.equal(StudyPrograms.get("firefighter-2").tests, false, "Fire Fighter II stays off until its questions arrive");
 });
 
@@ -154,12 +155,12 @@ test("every record keeps its printed number, matched key, pages, photos, and sou
   });
 });
 
-test("import counts: 450 book items plus 120 class handout items, none held, printed section mismatches flagged but still scorable", () => {
+test("import counts: 450 eligible, none held, printed section mismatches flagged but still scorable", () => {
   const report = HazmatCatalog.bookReport(FF1);
   assert.equal(report.sourceId, FF1);
-  assert.equal(report.imported, 570);
-  assert.equal(report.eligible, 570);
-  assert.equal(report.distinctEligible, 570);
+  assert.equal(report.imported, 450);
+  assert.equal(report.eligible, 450);
+  assert.equal(report.distinctEligible, 450);
   assert.equal(report.held, 0);
   assert.equal(report.needsReview, 48);
   EXAMS.forEach((expected) => {
@@ -235,7 +236,7 @@ test("Fire Fighter I pools never mix with HazMat and the book filter works per p
   const pools = HazmatCatalog.poolsForSources([FF1], { bookFilter: "all", levelFilter: "both" });
   assert.equal(pools.length, 1);
   assert.equal(pools[0].programId, "firefighter-1");
-  assert.equal(TestEngine.countEligible(pools), 570);
+  assert.equal(TestEngine.countEligible(pools), 450);
   pools[0].questions.forEach((q) => assert.equal(q.sourceId, FF1));
 
   const rng = TestEngine.lcg(7);
@@ -244,11 +245,11 @@ test("Fire Fighter I pools never mix with HazMat and the book filter works per p
   assert.equal(full.questions.length, 150);
   assert.equal(new Set(full.questions.map((q) => q.id)).size, 150);
   full.questions.forEach((q) => assert.equal(q.programId, "firefighter-1"));
-  assert.equal(TestEngine.generateTest(pools, 571, rng).ok, false, "cannot exceed the bank");
+  assert.equal(TestEngine.generateTest(pools, 451, rng).ok, false, "cannot exceed the bank");
 
-  assert.deepEqual(plain(HazmatCatalog.bookFilterOptions(FF1).map((o) => o.value)), ["all", "ff1-exam-i1", "ff1-exam-i2", "ff1-exam-i3", FINAL], "no awareness/operations groups for this book");
+  assert.deepEqual(plain(HazmatCatalog.bookFilterOptions(FF1).map((o) => o.value)), ["all", "ff1-exam-i1", "ff1-exam-i2", "ff1-exam-i3"], "no awareness/operations groups for this book");
   assert.deepEqual(plain(HazmatCatalog.examIdsForBookFilter("ff1-exam-i2", FF1)), ["ff1-exam-i2"]);
-  assert.equal(HazmatCatalog.normalizeBookFilter(["ff1-exam-i1", "ff1-exam-i2", "ff1-exam-i3", FINAL], FF1), "all");
+  assert.equal(HazmatCatalog.normalizeBookFilter(["ff1-exam-i1", "ff1-exam-i2", "ff1-exam-i3"], FF1), "all");
   assert.deepEqual(plain(HazmatCatalog.normalizeBookFilter(["ff1-exam-i3", "ff1-exam-i1"], FF1)), ["ff1-exam-i1", "ff1-exam-i3"]);
   assert.equal(HazmatCatalog.bookFilterLabel(["ff1-exam-i1", "ff1-exam-i3"], FF1), "Examinations I-1, I-3");
   assert.equal(HazmatCatalog.bookQuestionsForFilter("ff1-exam-i2", FF1).length, 150);
@@ -319,17 +320,28 @@ test("the HazMat catalog is unchanged by the second book", () => {
   });
 });
 
-test("the class handout Final Exam is a fourth Fire Fighter I exam with answers read from the graded copy", () => {
+test("the class handout Final Exam sits under its own Fire Fighter I Instructor Handouts source", () => {
+  const source = HazmatCatalog.sourceById(FF1_HANDOUTS);
+  assert.equal(source.kind, "handouts");
+  assert.equal(source.label, "Instructor Handouts");
+  assert.equal(source.programId, "firefighter-1");
+  assert.equal(HazmatCatalog.handoutSourceForProgram("firefighter-1").id, FF1_HANDOUTS);
+  assert.equal(HazmatCatalog.handoutSourceForProgram("hazmat"), null, "HazMat handouts come from questions.js");
+  assert.deepEqual(plain(source.exams.map((e) => e.id)), [FINAL]);
+  assert.equal(HazmatCatalog.bookFilterOptions(FF1_HANDOUTS)[0].label, "Entire handout");
+  assert.equal(StudyPrograms.get("firefighter-1").handouts, true);
+
   const exam = HazmatCatalog.bookExamById(FINAL);
   assert.ok(exam, "registered");
-  assert.equal(exam.shortLabel, "Final Exam (class handout)");
+  assert.equal(exam.shortLabel, "Final Exam");
   assert.match(exam.meta.sourceNotes[0], /handed out in the Hartford County Regional Fire School Fire Fighter I class/);
   const questions = exam.questions;
   assert.equal(questions.length, 120);
   assert.deepEqual(Array.from(questions, (q) => q.originalNumber), Array.from({ length: 120 }, (_, i) => i + 1));
   questions.forEach((q) => {
     assert.equal(q.id, "ff1-final-" + q.originalNumber);
-    assert.equal(q.sourceId, FF1);
+    assert.equal(q.sourceId, FF1_HANDOUTS);
+    assert.equal(q.sourceKind, "handouts");
     assert.equal(q.programId, "firefighter-1");
     assert.equal(TestEngine.isEligible(q), true, q.id);
     assert.equal(q.correctChoiceId, q.sourceAnswerLetter, q.id);
@@ -340,8 +352,10 @@ test("the class handout Final Exam is a fourth Fire Fighter I exam with answers 
   assert.equal(answers,
     "ABABAACC" + "CBBBACCC" + "ADCBBDDC" + "CCADDACD" + "ACDCCCBBD" + "BDDCDABD" + "CBBACBBD" +
     "CCCDBDBA" + "BACDACCA" + "ADACBDDBC" + "CBDBCDAB" + "CBDDACAB" + "DDDBCCCDD" + "CADCACAB" + "CDCDA");
-  const pools = HazmatCatalog.poolsForSources([FF1], { bookFilter: [FINAL], levelFilter: "both" });
+  const pools = HazmatCatalog.poolsForSources([FF1_HANDOUTS], { bookFilter: "all", levelFilter: "both" });
   assert.equal(TestEngine.countEligible(pools), 120);
+  const both = HazmatCatalog.poolsForSources([FF1_HANDOUTS, FF1], { bookFilter: "ff1-exam-i1", levelFilter: "both" });
+  assert.equal(TestEngine.countEligible(both), 270, "the book filter leaves the handouts whole");
   const test = TestEngine.generateTest(pools, 120, TestEngine.lcg(2));
   assert.equal(test.ok, true);
   assert.ok(test.questions.every((q) => q.examId === FINAL));

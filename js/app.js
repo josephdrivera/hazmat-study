@@ -303,14 +303,17 @@
     showView("view-study");
   }
 
-  function enterExamPrepStudy(examFilter) {
+  // Studies an exam-prep-style source: the program's book by default, or the
+  // Fire Fighter I class handouts when their source id is passed.
+  function enterExamPrepStudy(examFilter, sourceIdOverride) {
     var filter = typeof examFilter === "string" ? examFilter : (state.studyFilterExam || "all");
-    var sourceId = bookSrcId();
+    var sourceId = sourceIdOverride || bookSrcId();
+    var source = HazmatCatalog.sourceById(sourceId);
     if (state.studyBank !== "exam-prep" || filter !== state.studyFilterExam || sourceId !== state.studySource) state.studyIndex = 0;
     state.studyBank = "exam-prep";
     state.studySource = sourceId;
     state.studyFilterExam = filter;
-    state.activeTab = "exam-prep";
+    state.activeTab = source && source.kind === "handouts" ? "handouts" : "exam-prep";
     $("filter-quiz").hidden = true;
     $("filter-level").hidden = true;
     $("filter-exam").hidden = false;
@@ -825,7 +828,10 @@
     var bookFilter = options.bookFilter == null || options.bookFilter === "" ? "all" : options.bookFilter;
     if (bookSelected(ids) && Array.isArray(bookFilter) && bookFilter.length === 0) {
       note.hidden = false;
-      note.textContent = ids.indexOf(HazmatCatalog.handoutSourceId) !== -1
+      note.textContent = ids.some(function (id) {
+        var source = HazmatCatalog.sourceById(id);
+        return source && source.kind === "handouts";
+      })
         ? "Check at least one book exam. Until you do, a test uses only the instructor handouts."
         : "Check at least one book exam.";
       return;
@@ -1960,6 +1966,7 @@
     state.pickBookFilter = savedBookFilter(saved.bookFilter);
     state.pickSource = saved.source || defaultSourceValue();
     renderSourceOptions();
+    renderHandoutQuizzes();
     renderExamPrepIntro();
     renderBookFilters();
     configureSources();
@@ -2604,7 +2611,51 @@
     }
   }
 
+  var HANDOUT_CARD_TEXT = {
+    hazmat: "Academy quiz sheets, each tagged Awareness or Operations with its NFPA 472 objective.",
+    "firefighter-1": "Handouts from the Hartford County Regional Fire School Fire Fighter I class. Answers are read from the graded copy."
+  };
+
+  // Fire Fighter I handouts are registered through the exam-prep files, so the
+  // card lists their exams instead of QUESTION_BANK quizzes.
+  function renderProgramHandouts(source) {
+    var exams = HazmatCatalog.examsForSource(source.id);
+    var total = TestEngine.uniqueQuestions(TestEngine.eligibleQuestions(source.questions)).length;
+    var desc = $("source-handout-desc");
+    if (desc) desc.textContent = total + " questions · " + exams.length + (exams.length === 1 ? " exam" : " exams");
+    var list = $("handout-quizzes");
+    if (!list) return;
+    list.replaceChildren();
+    list.classList.remove("is-collapsed");
+    exams.forEach(function (exam) {
+      var button = document.createElement("button");
+      button.type = "button";
+      button.className = "btn btn--secondary";
+      var title = document.createElement("strong");
+      title.textContent = exam.shortLabel || exam.label;
+      var detail = document.createElement("span");
+      detail.textContent = (exam.meta && exam.meta.subtitle) || exam.label;
+      button.appendChild(title);
+      button.appendChild(detail);
+      button.addEventListener("click", function () { enterExamPrepStudy(exam.id, source.id); });
+      list.appendChild(button);
+    });
+  }
+
+  function studyHandouts() {
+    var source = HazmatCatalog.handoutSourceForProgram(activeProgramId());
+    if (source) enterExamPrepStudy("all", source.id);
+    else enterStudy("all");
+  }
+
   function renderHandoutQuizzes() {
+    var cardDesc = $("source-handout-text");
+    if (cardDesc) cardDesc.textContent = HANDOUT_CARD_TEXT[activeProgramId()] || HANDOUT_CARD_TEXT.hazmat;
+    var programHandouts = HazmatCatalog.handoutSourceForProgram(activeProgramId());
+    if (programHandouts) {
+      renderProgramHandouts(programHandouts);
+      return;
+    }
     var groups = [];
     var index = {};
     (QUESTION_BANK || []).forEach(function (question) {
@@ -2623,6 +2674,7 @@
     var list = $("handout-quizzes");
     if (list) {
       list.replaceChildren();
+      list.classList.remove("is-collapsed");
       groups.forEach(function (group) {
         var button = document.createElement("button");
         button.type = "button";
@@ -2693,7 +2745,7 @@
     renderUpdates();
     selectTab("handouts");
 
-    $("btn-study").addEventListener("click", function () { enterStudy("all"); });
+    $("btn-study").addEventListener("click", studyHandouts);
     $("btn-resume").addEventListener("click", resumeExam);
     $("btn-study-exam").addEventListener("click", function () { enterExamPrepStudy("all"); });
     $("btn-review-content").addEventListener("click", renderContentReview);

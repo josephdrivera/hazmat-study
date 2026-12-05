@@ -144,7 +144,7 @@
       bookSources.push({
         id: id,
         label: question.sourceLabel || id,
-        kind: "book",
+        kind: question.sourceKind || "book",
         programId: question.programId || "hazmat",
         standard: question.standard || null,
         exams: [],
@@ -295,7 +295,9 @@
 
   function bookFilterOptions(sourceId) {
     var exams = examsForSource(sourceId);
-    var options = [{ value: "all", label: "All book exams", kind: "group" }].concat(levelGroupsFor(sourceId));
+    var source = bookSourceById(sourceId);
+    var allLabel = source && source.kind === "handouts" ? "Entire handout" : "All book exams";
+    var options = [{ value: "all", label: allLabel, kind: "group" }].concat(levelGroupsFor(sourceId));
     exams.forEach(function (exam) {
       options.push({ value: exam.id, label: exam.shortLabel, kind: "exam", level: exam.level });
     });
@@ -374,13 +376,25 @@
 
   /* ── Programs ──────────────────────────────────────────────────────── */
 
+  // Handouts first, then books, matching the order of the home cards.
   function sourcesForProgram(programId) {
-    return sources.filter(function (source) { return source.programId === programId; });
+    var mine = sources.filter(function (source) { return source.programId === programId; });
+    return mine.filter(function (source) { return source.kind === "handouts"; })
+      .concat(mine.filter(function (source) { return source.kind !== "handouts"; }));
+  }
+
+  // The class-handout source registered through the exam-prep files for a
+  // program (Fire Fighter I). HazMat's handouts come from js/questions.js.
+  function handoutSourceForProgram(programId) {
+    for (var i = 0; i < bookSources.length; i++) {
+      if (bookSources[i].programId === programId && bookSources[i].kind === "handouts") return bookSources[i];
+    }
+    return null;
   }
 
   function bookSourceForProgram(programId) {
     for (var i = 0; i < bookSources.length; i++) {
-      if (bookSources[i].programId === programId) return bookSources[i];
+      if (bookSources[i].programId === programId && bookSources[i].kind === "book") return bookSources[i];
     }
     return null;
   }
@@ -580,6 +594,7 @@
     examsForSource: examsForSource,
     sourcesForProgram: sourcesForProgram,
     bookSourceForProgram: bookSourceForProgram,
+    handoutSourceForProgram: handoutSourceForProgram,
     programForSource: programForSource,
     programHasLevels: programHasLevels,
     bookExamById: bookExamById,

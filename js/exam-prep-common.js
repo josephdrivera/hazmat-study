@@ -46,8 +46,19 @@
     }
   };
 
+  // Class handouts for Fire Fighter I. Registered through createExam like a
+  // book, but kind "handouts" gives it its own Instructor Handouts heading.
+  var FIRE_FIGHTER_1_HANDOUT_SOURCE = {
+    id: "ff1-instructor-handouts",
+    label: "Instructor Handouts",
+    kind: "handouts",
+    programId: "firefighter-1",
+    standard: "NFPA 1001",
+    refs: FIRE_FIGHTER_1_SOURCE.refs
+  };
+
   var SOURCES = {};
-  [HAZMAT_SOURCE, FIRE_FIGHTER_1_SOURCE].forEach(function (source) { SOURCES[source.id] = source; });
+  [HAZMAT_SOURCE, FIRE_FIGHTER_1_SOURCE, FIRE_FIGHTER_1_HANDOUT_SOURCE].forEach(function (source) { SOURCES[source.id] = source; });
 
   function choices(a, b, c, d) {
     return [
@@ -137,6 +148,7 @@
         id: idPrefix + "-" + spec.n,
         sourceId: source.id,
         sourceLabel: source.label,
+        sourceKind: source.kind || "book",
         programId: source.programId,
         examId: examId,
         examLabel: config.examLabel,
@@ -274,6 +286,7 @@
     sources: SOURCES,
     HAZMAT_SOURCE: HAZMAT_SOURCE,
     FIRE_FIGHTER_1_SOURCE: FIRE_FIGHTER_1_SOURCE,
+    FIRE_FIGHTER_1_HANDOUT_SOURCE: FIRE_FIGHTER_1_HANDOUT_SOURCE,
     SOURCE_ID: HAZMAT_SOURCE.id,
     SOURCE_LABEL: HAZMAT_SOURCE.label
   };

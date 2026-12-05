@@ -35,14 +35,14 @@
       label: "Fire Fighter I",
       sub: "NFPA 1001",
       eyebrow: "Fire Fighter I · NFPA 1001",
-      lede: "The three Fire Fighter I exam-prep examinations from the PTS book, with the book's own answer keys, and the 120-question Final Exam handed out in class, plus chapter notes from the collected textbook and the midterm question ranges for each chapter.",
+      lede: "Hartford County Regional Fire School handouts and the three PTS Fire Fighter I exam-prep examinations with the book's own answer keys, plus chapter notes from the collected textbook and the midterm question ranges for each chapter.",
       accent: "ember",
       standards: "NFPA 1001 / 1010",
       tests: true,
       sources: true,
-      handouts: false,
+      handouts: true,
       chapterRange: "Chapters 1 to 27 of the collected textbook",
-      testsDesc: "Pick any mix of the three book examinations and the class handout Final Exam. 10 to 150 questions, each used once. Practice shows the source answer as you go. Exam hides it until you submit.",
+      testsDesc: "Pick the instructor handouts, the book, or both, and any mix of the three book examinations. 10 to 150 questions, each used once. Practice shows the source answer as you go. Exam hides it until you submit.",
       testsNote: ""
     },
     {

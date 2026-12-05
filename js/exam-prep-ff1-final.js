@@ -11,17 +11,17 @@
  * Every item records which of the two marks gave its letter. The answers are
  * the graded paper's, not independently verified.
  *
- * Registered as a fourth exam of the Fire Fighter I exam-prep source so it
- * shows up in study, the book-exam checklist, and Build a practice test.
+ * Registered under the Fire Fighter I Instructor Handouts source, which has
+ * its own home card, study set, and practice-test source option.
  */
 (function () {
   "use strict";
 
   var bank = globalThis.ExamPrepBank.createExam({
-    source: globalThis.ExamPrepBank.FIRE_FIGHTER_1_SOURCE,
+    source: globalThis.ExamPrepBank.FIRE_FIGHTER_1_HANDOUT_SOURCE,
     examId: "ff1-academy-final",
-    examLabel: "Fire Fighter I — Final Exam (class handout)",
-    shortLabel: "Final Exam (class handout)",
+    examLabel: "Fire Fighter I — Final Exam",
+    shortLabel: "Final Exam",
     idPrefix: "ff1-final"
   });
 
@@ -198,12 +198,12 @@
 
   bank.register(questions, {
     id: "ff1-academy-final",
-    shortLabel: "Final Exam (class handout)",
+    shortLabel: "Final Exam",
     subtitle: "Hartford County Regional Fire School class handout — 120 questions",
     itemCount: 120,
     answerNote: "Answer letters come from a graded copy of the exam: a blue-highlighted letter is the answer, and a blue check mark beside a question means the circled letter is the answer. They have not been independently verified.",
     sourceNotes: [
-      "This is the Final Exam handed out in the Hartford County Regional Fire School Fire Fighter I class, not an exam from the PTS book. It is listed with the book exams so it can be studied and mixed into practice tests the same way.",
+      "This is the Final Exam handed out in the Hartford County Regional Fire School Fire Fighter I class, not an exam from the PTS book.",
       "Questions 28, 29, 89, and 109 carry marked answers that differ from the usual textbook answer; each item's review note says so."
     ]
   });

@@ -21,6 +21,16 @@
 
   var versions = [
     {
+      version: "2.7.0",
+      date: "2026-12-04",
+      title: "Instructor Handouts for Fire Fighter I",
+      items: [
+        "Fire Fighter I now has its own Instructor Handouts card on the home screen, like HazMat. The class Final Exam moved there from the exam-prep book card.",
+        "In Build a practice test, Fire Fighter I lists Instructor Handouts, Fire Fighter I Exam Prep, and All sources. The book-exam checkboxes only narrow the book, so the handouts stay whole when you mix them.",
+        "Saved tests that included Final Exam questions still open and grade as before."
+      ]
+    },
+    {
       version: "2.6.0",
       date: "2026-12-04",
       title: "The Fire Fighter I Final Exam class handout",
