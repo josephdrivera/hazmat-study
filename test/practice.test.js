@@ -535,7 +535,7 @@ test("generates unique questions and refuses a size the bank cannot fill", () =>
   assert.equal(tooBig.questions.length, 0);
   assert.match(tooBig.message, new RegExp("Only " + BOOK_DISTINCT + " unique questions are available"));
 
-  [10, 25, 50, 100, 150].forEach((size) => {
+  [10, 25, 50, 100, 120, 150].forEach((size) => {
     const result = TestEngine.generateTest(prep, size, TestEngine.lcg(3));
     assert.equal(result.ok, true, "size " + size);
     assert.equal(result.questions.length, size);

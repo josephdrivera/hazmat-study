@@ -21,6 +21,14 @@
 
   var versions = [
     {
+      version: "2.5.0",
+      date: "2026-12-04",
+      title: "120-question practice tests",
+      items: [
+        "Build a practice test has a 120 button between 100 and 150. It works in Practice and Exam mode, for HazMat and Fire Fighter I, from any mix of sources, book exams, and levels that has at least 120 questions."
+      ]
+    },
+    {
       version: "2.4.1",
       date: "2026-12-03",
       title: "Shuffle questions, not answers",

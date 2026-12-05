@@ -496,7 +496,7 @@ a.card-row { text-decoration: none; }
 .level-note { margin-top: 2px; padding-left: 28px; }
 .eligible { display: flex; flex-direction: column; gap: 2px; font-size: 14px; color: var(--ink); }
 .eligible-source { color: var(--muted); font-size: 13px; }
-.generate-row { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+.generate-row { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
 .generate-row .btn { padding: 10px 6px; font-size: 15px; }
 .limit-message { background: var(--gold-bg); color: var(--ink); border-radius: var(--radius); padding: 12px 14px; font-size: 14px; }
 
