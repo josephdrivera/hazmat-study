@@ -21,6 +21,15 @@
 
   var versions = [
     {
+      version: "2.7.1",
+      date: "2026-12-06",
+      title: "Fire Fighter I Final Exam answers rechecked",
+      items: [
+        "All 120 Final Exam answers were checked again against the graded copy: a highlighted letter is the answer, and when nothing is highlighted, the circled letter is. Every answer already matched, so none changed.",
+        "Question 34 stays C (flat bar). The Jones and Bartlett glossary defines a flat bar in almost the same words as the question."
+      ]
+    },
+    {
       version: "2.7.0",
       date: "2026-12-04",
       title: "Instructor Handouts for Fire Fighter I",
